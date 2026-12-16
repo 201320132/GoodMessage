@@ -1,7 +1,7 @@
 
 workflows:
-  ios-simulator:
-    name: GoodMessage iOS Simulator
+  ios-device:
+    name: GoodMessage iPhone IPA
     max_build_duration: 60
     instance_type: mac_mini_m2
 
@@ -9,15 +9,23 @@ workflows:
       xcode: latest
 
     scripts:
-      - name: Build for iOS Simulator
+      - name: Build for real iPhone
         script: |
           xcodebuild \
             -project GoodMessage.xcodeproj \
             -scheme GoodMessage \
-            -sdk iphonesimulator \
-            -configuration Debug \
-            -derivedDataPath build \
+            -sdk iphoneos \
+            -configuration Release \
+            -archivePath build/GoodMessage.xcarchive \
             CODE_SIGNING_ALLOWED=NO \
-            build
+            CODE_SIGNING_REQUIRED=NO \
+            archive
+
+      - name: Package unsigned IPA
+        script: |
+          mkdir -p Payload
+          cp -R build/GoodMessage.xcarchive/Products/Applications/GoodMessage.app Payload/
+          zip -r GoodMessage-unsigned.ipa Payload
+
     artifacts:
-      - build/Build/Products/Debug-iphonesimulator/*.app
+      - GoodMessage-unsigned.ipa
